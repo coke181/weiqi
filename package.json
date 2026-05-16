@@ -1,0 +1,10 @@
+{
+  "name": "element-go",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A shareable web prototype for elemental Go.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  }
+}

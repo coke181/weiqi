@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>元素围棋原型</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <section class="hero-card">
+        <div class="hero-copy">
+          <p class="eyebrow">GO PROTOTYPE</p>
+          <h1>元素围棋</h1>
+          <p class="subtitle">
+            以中国规则围棋为骨架，每手先落子，再执行一次元素动作。保留提子、禁入点与打劫，同时加入生命、护盾和元素反应。
+          </p>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-block">
+            <span>棋盘</span>
+            <strong>19 x 19</strong>
+          </div>
+          <div class="meta-block">
+            <span>模式</span>
+            <strong>双人 / 人机</strong>
+          </div>
+          <div class="meta-block">
+            <span>计分</span>
+            <strong>中国规则</strong>
+          </div>
+        </div>
+      </section>
+
+      <main class="layout">
+        <section class="board-panel">
+          <div class="status-bar">
+            <div>
+              <p class="status-label">当前状态</p>
+              <h2 id="turn-indicator">黑子行棋</h2>
+            </div>
+            <div class="status-actions">
+              <button id="pass-button" class="ghost-button">停一手</button>
+              <button id="reset-button" class="primary-button">重新开局</button>
+            </div>
+          </div>
+
+          <div class="board-wrap">
+            <div id="board" class="board" aria-label="围棋棋盘"></div>
+          </div>
+
+          <div class="score-grid">
+            <article class="score-card score-black">
+              <span>黑子提子</span>
+              <strong id="captured-black">0</strong>
+            </article>
+            <article class="score-card score-white">
+              <span>白子提子</span>
+              <strong id="captured-white">0</strong>
+            </article>
+            <article class="score-card score-neutral">
+              <span>连停次数</span>
+              <strong id="pass-count">0</strong>
+            </article>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="panel">
+            <div class="panel-heading">
+              <p class="eyebrow">Mode</p>
+              <h3>对局设置</h3>
+            </div>
+            <div class="control-stack">
+              <label class="control-field">
+                <span>模式</span>
+                <select id="mode-select">
+                  <option value="pvp">双人对弈</option>
+                  <option value="ai">人机对弈</option>
+                </select>
+              </label>
+              <label class="control-field">
+                <span>你的执子</span>
+                <select id="human-color-select">
+                  <option value="black">黑子</option>
+                  <option value="white">白子</option>
+                </select>
+              </label>
+              <div class="status-chip" id="ai-status">双人对弈</div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <p class="eyebrow">Element</p>
+              <h3>元素动作</h3>
+            </div>
+            <div id="element-picker" class="element-picker"></div>
+            <p id="action-hint" class="action-hint">当前元素：火。先落子，再执行元素动作。</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <p class="eyebrow">Rules</p>
+              <h3>规则总览</h3>
+            </div>
+            <div class="rules-block">
+              <article class="rule-card">
+                <strong>回合流程</strong>
+                <ul class="rules-list">
+                  <li>黑先白后，交替落子。</li>
+                  <li>每手先落子，再给自己或四邻中的一个棋子附着元素。</li>
+                  <li>风元素分两步：先选来源元素，再选扩散目标。</li>
+                  <li>连续两次停着后终局。</li>
+                </ul>
+              </article>
+              <article class="rule-card">
+                <strong>围棋骨架</strong>
+                <ul class="rules-list">
+                  <li>无气棋群会被提走。</li>
+                  <li>禁止自杀手。</li>
+                  <li>禁止形成与历史局面相同的打劫回提。</li>
+                  <li>按中国规则计分：子 + 地，白贴 7.5 目。</li>
+                </ul>
+              </article>
+              <article class="rule-card">
+                <strong>棋子状态</strong>
+                <ul class="rules-list">
+                  <li>默认 1 点生命。</li>
+                  <li>岩元素提供 1 点护盾。</li>
+                  <li>水草可把生命上限提高到最多 2，并回复 1 点生命；满血时改为给 1 点护盾。</li>
+                  <li>每个棋子同时只保留 1 个元素标签。</li>
+                  <li>元素覆盖旧元素；护盾不算元素标签。</li>
+                </ul>
+              </article>
+              <article class="rule-card">
+                <strong>元素反应</strong>
+                <ul class="rules-list">
+                  <li>水雷：同阵营水元素连通块至多 3 子各受 1 点伤害。</li>
+                  <li>火雷 / 水火 / 草雷：直接造成 2 点伤害。</li>
+                  <li>冰雷：无视护盾造成 1 点伤害。</li>
+                  <li>火草：立刻 1 点伤害，并在目标下回合开始时再烧 1 次；燃烧期间不能被水草回血。</li>
+                  <li>风：复制相邻的火、水、雷、冰、草到新落子自己或相邻敌方棋子。</li>
+                  <li>伤害导致棋子死亡时会立刻移除，再重新检查围棋提子。</li>
+                </ul>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <p class="eyebrow">Battle Log</p>
+              <h3>对局记录</h3>
+            </div>
+            <div id="log" class="log"></div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
