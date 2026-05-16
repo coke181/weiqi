@@ -10,6 +10,7 @@ const ELEMENTS = [
   { key: "geo", name: "岩" },
 ];
 const SPREADABLE_ELEMENTS = new Set(["fire", "water", "electro", "cryo", "dendro"]);
+const CRYSTALLIZE_ELEMENTS = new Set(["fire", "water", "electro", "cryo", "dendro"]);
 const STAR_POINTS = new Set([
   "3,3",
   "3,9",
@@ -493,8 +494,12 @@ function applyElementToStone(board, actingPlayer, row, col, element, logs, captu
   }
 
   if (element === "geo") {
-    stone.shield = 1;
-    logs.push(`岩元素：(${row + 1}, ${col + 1}) 获得 1 点护盾。`);
+    if (!CRYSTALLIZE_ELEMENTS.has(stone.element)) {
+      logs.push(`结晶失败：(${row + 1}, ${col + 1}) 没有可与岩共存的元素，不能生成护盾。`);
+      return;
+    }
+    stone.shield = Math.max(stone.shield, 1);
+    logs.push(`结晶护盾：(${row + 1}, ${col + 1}) 保留 ${getElementName(stone.element)} 并获得 1 点护盾。`);
     return;
   }
 
@@ -1028,9 +1033,11 @@ function evaluateElementTactics(board, player, row, col, plan, placedStone) {
 
   if (plan.element === "geo" && plan.target) {
     const stone = board[plan.target.row][plan.target.col];
-    if (stone?.owner === player) {
+    if (stone?.owner === player && CRYSTALLIZE_ELEMENTS.has(stone.element)) {
       const group = collectGroup(board, plan.target.row, plan.target.col);
       score += 2 + (group.liberties.size <= 2 ? 9 : 0) + (stone.hp === 1 ? 2 : 0);
+    } else {
+      score -= 12;
     }
   }
 
