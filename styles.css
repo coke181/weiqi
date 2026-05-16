@@ -32,6 +32,10 @@ body {
     linear-gradient(180deg, #efe3cf, #eadac0 55%, #e2cfb3);
 }
 
+body:has(.rules-modal.visible) {
+  overflow: hidden;
+}
+
 button {
   font: inherit;
   cursor: pointer;
@@ -41,6 +45,53 @@ button {
   max-width: 1400px;
   margin: 0 auto;
   padding: 32px 20px 48px;
+}
+
+.rules-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.rules-modal.visible {
+  display: flex;
+}
+
+.rules-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(31, 20, 11, 0.54);
+  backdrop-filter: blur(10px);
+}
+
+.rules-dialog {
+  position: relative;
+  width: min(980px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 24px;
+  border-radius: 28px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 248, 238, 0.96);
+  box-shadow: var(--shadow);
+}
+
+.rules-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.rules-dialog-header h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-family: "ZCOOL XiaoWei", serif;
 }
 
 .hero-card,
@@ -394,6 +445,10 @@ button {
   font-size: 1.2rem;
 }
 
+.rules-toggle {
+  margin-top: 14px;
+}
+
 .element-picker {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -611,5 +666,10 @@ button {
 
   .element-picker {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rules-dialog-header {
+    grid-template-columns: 1fr;
+    display: grid;
   }
 }

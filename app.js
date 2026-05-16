@@ -54,6 +54,9 @@ const humanColorSelectEl = document.getElementById("human-color-select");
 const aiStatusEl = document.getElementById("ai-status");
 const elementPickerEl = document.getElementById("element-picker");
 const actionHintEl = document.getElementById("action-hint");
+const rulesModalEl = document.getElementById("rules-modal");
+const openRulesButtonEl = document.getElementById("open-rules-button");
+const closeRulesButtonEl = document.getElementById("close-rules-button");
 
 boot();
 
@@ -87,6 +90,7 @@ function createInitialState() {
     aiThinking: false,
     selectedElement: "fire",
     pendingAction: null,
+    rulesModalOpen: true,
   };
 }
 
@@ -119,6 +123,8 @@ function bindEvents() {
     state.humanColor = humanColorSelectEl.value;
     resetGame();
   });
+  openRulesButtonEl.addEventListener("click", openRulesModal);
+  closeRulesButtonEl.addEventListener("click", closeRulesModal);
   syncHumanColorAvailability();
 }
 
@@ -173,12 +179,14 @@ function render() {
   passCountEl.textContent = String(state.passStreak);
   aiStatusEl.textContent = getAiStatusText();
   passButton.disabled =
-    state.gameOver || state.aiThinking || isAiTurn() || state.pendingAction !== null;
+    state.gameOver || state.aiThinking || isAiTurn() || state.pendingAction !== null || state.rulesModalOpen;
   actionHintEl.textContent = getActionHintText();
+  rulesModalEl.classList.toggle("visible", state.rulesModalOpen);
 
   for (const button of elementPickerEl.children) {
     button.classList.toggle("active", button.dataset.element === state.selectedElement);
-    button.disabled = state.aiThinking || isAiTurn() || state.pendingAction !== null || state.gameOver;
+    button.disabled =
+      state.aiThinking || isAiTurn() || state.pendingAction !== null || state.gameOver || state.rulesModalOpen;
   }
 
   const validKeys = state.pendingAction ? state.pendingAction.validKeys : new Set();
@@ -190,7 +198,7 @@ function render() {
     button.innerHTML = "";
     button.classList.toggle("selectable", validKeys.has(key));
     button.classList.toggle("placed", state.pendingAction?.placedKey === key);
-    button.disabled = state.gameOver || state.aiThinking || isAiTurn()
+    button.disabled = state.rulesModalOpen || state.gameOver || state.aiThinking || isAiTurn()
       ? !validKeys.has(key)
       : false;
 
@@ -276,7 +284,7 @@ function getActionHintText() {
 }
 
 function handleCellClick(row, col) {
-  if (state.gameOver || state.aiThinking || isAiTurn()) {
+  if (state.rulesModalOpen || state.gameOver || state.aiThinking || isAiTurn()) {
     return;
   }
   if (state.pendingAction) {
@@ -689,7 +697,7 @@ function processStartOfTurn() {
 }
 
 function handlePass() {
-  if (state.gameOver || state.aiThinking || isAiTurn() || state.pendingAction) {
+  if (state.rulesModalOpen || state.gameOver || state.aiThinking || isAiTurn() || state.pendingAction) {
     return;
   }
   addLog("停一手", `${getPlayerName(state.currentPlayer)} 选择停一手。`, "move");
@@ -1316,6 +1324,7 @@ function resetGame() {
   state.result = next.result;
   state.aiThinking = false;
   state.pendingAction = null;
+  state.rulesModalOpen = true;
   addLog(
     "重新开局",
     state.gameMode === "ai"
@@ -1429,6 +1438,16 @@ function getCandidatePoints(board) {
 
 function isAiTurn() {
   return state.gameMode === "ai" && state.currentPlayer !== state.humanColor;
+}
+
+function openRulesModal() {
+  state.rulesModalOpen = true;
+  render();
+}
+
+function closeRulesModal() {
+  state.rulesModalOpen = false;
+  render();
 }
 
 function getNeighbors(row, col) {

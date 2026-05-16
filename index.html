@@ -13,6 +13,60 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <div id="rules-modal" class="rules-modal">
+      <div class="rules-backdrop"></div>
+      <section class="rules-dialog" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+        <div class="rules-dialog-header">
+          <div>
+            <p class="eyebrow">Welcome</p>
+            <h2 id="rules-modal-title">开始前先看规则</h2>
+          </div>
+          <button id="close-rules-button" class="ghost-button" type="button">开始游戏</button>
+        </div>
+        <div class="rules-block">
+          <article class="rule-card">
+            <strong>回合流程</strong>
+            <ul class="rules-list">
+              <li>黑先白后，交替落子。</li>
+              <li>每手先落子，再给自己或四邻中的一个棋子附着元素。</li>
+              <li>风元素分两步：先选来源元素，再选扩散目标。</li>
+              <li>连续两次停着后终局。</li>
+            </ul>
+          </article>
+          <article class="rule-card">
+            <strong>围棋骨架</strong>
+            <ul class="rules-list">
+              <li>无气棋群会被提走。</li>
+              <li>禁止自杀手。</li>
+              <li>禁止形成与历史局面相同的打劫回提。</li>
+              <li>按中国规则计分：子 + 地，白贴 7.5 目。</li>
+            </ul>
+          </article>
+          <article class="rule-card">
+            <strong>棋子状态</strong>
+            <ul class="rules-list">
+              <li>默认 1 点生命。</li>
+              <li>岩元素提供 1 点护盾。</li>
+              <li>水草可把生命上限提高到最多 2，并回复 1 点生命；满血时改为给 1 点护盾。</li>
+              <li>每个棋子同时只保留 1 个元素标签。</li>
+              <li>元素覆盖旧元素；护盾不算元素标签。</li>
+            </ul>
+          </article>
+          <article class="rule-card">
+            <strong>元素反应</strong>
+            <ul class="rules-list">
+              <li>水雷：同阵营水元素连通块至多 3 子各受 1 点伤害。</li>
+              <li>火雷 / 水火 / 草雷：直接造成 2 点伤害。</li>
+              <li>冰雷：无视护盾造成 1 点伤害。</li>
+              <li>火草：立刻 1 点伤害，并在目标下回合开始时再烧 1 次；燃烧期间不能被水草回血。</li>
+              <li>风：复制相邻的火、水、雷、冰、草到新落子自己或相邻敌方棋子。</li>
+              <li>伤害导致棋子死亡时会立刻移除，再重新检查围棋提子。</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </div>
+
     <div class="app-shell">
       <section class="hero-card">
         <div class="hero-copy">
@@ -110,6 +164,7 @@
               <p class="eyebrow">Rules</p>
               <h3>规则总览</h3>
             </div>
+            <button id="open-rules-button" class="ghost-button rules-toggle" type="button">查看完整规则</button>
             <div class="rules-block">
               <article class="rule-card">
                 <strong>回合流程</strong>
